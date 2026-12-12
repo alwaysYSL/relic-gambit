@@ -1,0 +1,970 @@
+/*
+ * Relic Gambit UI: dark fantasy.
+ * Surfaces are carved stone with iron and gold fittings. Nothing here should look like a
+ * default web control: no flat fills, no plain rounded rectangles, no system fonts.
+ */
+
+:root {
+  --void: #050406;
+  --stone-0: #100e13;
+  --stone-1: #1a171e;
+  --stone-2: #25212b;
+  --iron: #4a4250;
+  --line: #3a3440;
+  --bone: #ddd3bc;
+  --text: #cfc7b6;
+  --muted: #958d80;
+  --gold: #c9a24a;
+  --gold-hi: #f0d38a;
+  --gold-dim: #6e5a2a;
+  --blood: #c23b44;
+  --blood-hi: #ee7078;
+  --blood-dim: #5c1a20;
+  --legal: #9fcf9a;
+  --font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-body: 'EB Garamond', Georgia, serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Set at startup by stoneTexture.ts. */
+  --tex-stone: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--void);
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--gold-hi);
+  outline-offset: 3px;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* The play area. Capped in width so a tablet in portrait still shows a phone-shaped layout. */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  height: 100%;
+  overflow: hidden;
+  image-rendering: pixelated;
+  background:
+    radial-gradient(140% 100% at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.88) 100%),
+    radial-gradient(110% 55% at 50% 48%, rgba(74, 58, 96, 0.38) 0%, transparent 70%),
+    var(--tex-stone) 0 0 / 192px 192px,
+    var(--stone-0);
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 12px) 12px calc(var(--safe-bottom) + 14px);
+  animation: screen-in 0.28s ease-out;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Shared shapes ---------- */
+
+/* Chamfered corners. Set --c on the element to choose the cut size. */
+.plaque,
+.btn,
+.btn::before,
+.btn::after,
+.rune-btn,
+.rune-btn::before,
+.rune-btn::after,
+.choice,
+.choice::before,
+.choice::after,
+.crest,
+.crest::before {
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+/* Stone slab in an iron and gold frame. */
+.plaque {
+  --c: 9px;
+  position: relative;
+  padding: 16px 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.3)),
+    var(--tex-stone) 0 0 / 128px 128px,
+    var(--stone-1);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+.plaque::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 18px solid transparent;
+  border-image: url('./assets/frame.svg') 18 stretch;
+  pointer-events: none;
+}
+
+.title-gold {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fbeec0 0%, var(--gold) 48%, #7a5c1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #000) drop-shadow(0 0 16px rgba(194, 59, 68, 0.35));
+}
+
+.divider {
+  display: block;
+  width: 220px;
+  max-width: 80%;
+  height: 14px;
+  margin: 10px auto;
+}
+
+/* ---------- Buttons ---------- */
+
+/* Engraved plaque: gold rim, stone face, gem studs at both ends. */
+.btn {
+  --c: 9px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 34px;
+  border: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-hi);
+  text-shadow:
+    0 -1px 0 #000,
+    0 0 12px rgba(201, 162, 74, 0.4);
+  transition: transform 0.06s;
+}
+
+.btn::before,
+.btn::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.btn::before {
+  inset: 0;
+  background: linear-gradient(180deg, #a98a3e 0%, #5d4a1c 45%, #2c2209 100%);
+}
+
+.btn::after {
+  --c: 7.5px;
+  inset: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 34%, rgba(0, 0, 0, 0.45) 100%),
+    var(--tex-stone) 0 0 / 128px 128px,
+    linear-gradient(180deg, #2e2834, #16131a);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    inset 0 0 14px rgba(0, 0, 0, 0.75);
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn:active::after {
+  filter: brightness(0.75);
+}
+
+.btn .gem {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, var(--gold-hi), var(--gold-dim));
+  box-shadow: 0 0 0 1px #120d04;
+}
+
+.btn .gem:first-child {
+  left: 15px;
+}
+
+.btn .gem:last-child {
+  right: 15px;
+}
+
+.btn.primary {
+  color: #1c1405;
+  text-shadow: 0 1px 0 rgba(255, 236, 170, 0.55);
+}
+
+.btn.primary::before {
+  background: linear-gradient(180deg, #fff1c0 0%, #8f7030 50%, #3a2c0c 100%);
+}
+
+.btn.primary::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 40%, rgba(60, 36, 0, 0.45) 100%),
+    var(--tex-stone) 0 0 / 128px 128px,
+    linear-gradient(180deg, #e2bc5e, #a47f33);
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 40, 0, 0.6),
+    inset 0 0 12px rgba(90, 60, 0, 0.45);
+}
+
+.btn.primary .gem {
+  background: linear-gradient(135deg, #7b1d25, #2e0a0e);
+  box-shadow: 0 0 0 1px #f3dc9a;
+}
+
+.btn.danger {
+  color: #ffd9d6;
+  text-shadow: 0 -1px 0 #000;
+}
+
+.btn.danger::before {
+  background: linear-gradient(180deg, #d0555d 0%, #6d1f26 50%, #2a0a0d 100%);
+}
+
+.btn.danger::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, transparent 34%, rgba(0, 0, 0, 0.5) 100%),
+    var(--tex-stone) 0 0 / 128px 128px,
+    linear-gradient(180deg, #7a2028, #3d0f14);
+}
+
+/* Small octagonal icon button. */
+.rune-btn {
+  --c: 13px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s;
+}
+
+.rune-btn::before,
+.rune-btn::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.rune-btn::before {
+  inset: 0;
+  background: linear-gradient(160deg, #8d8296 0%, #3c3642 45%, #15121a 100%);
+}
+
+.rune-btn::after {
+  --c: 11.5px;
+  inset: 2px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.09), transparent 60%),
+    var(--tex-stone) 0 0 / 128px 128px,
+    linear-gradient(180deg, #2a2530, #131016);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.75),
+    inset 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+.rune-btn svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 5px rgba(201, 162, 74, 0.45));
+}
+
+.rune-btn:active {
+  transform: translateY(2px);
+}
+
+.rune-btn[aria-pressed='true'] {
+  color: var(--gold-hi);
+}
+
+.rune-btn[aria-pressed='true']::before {
+  background: linear-gradient(160deg, #fff1c0 0%, #8f7030 50%, #3a2c0c 100%);
+}
+
+/* ---------- Title ---------- */
+
+.embers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.title {
+  align-items: center;
+  text-align: center;
+}
+
+.title .sigil {
+  width: 132px;
+  height: 132px;
+  margin-top: 12vh;
+  filter: drop-shadow(0 0 22px rgba(194, 59, 68, 0.4));
+}
+
+.title .logo {
+  margin-top: 18px;
+  font-size: clamp(44px, 14.5vw, 68px);
+  line-height: 1.04;
+}
+
+.title .logo span {
+  display: block;
+}
+
+.title .tagline {
+  margin: 0;
+  font-style: italic;
+  font-size: 19px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.title .spacer,
+.setup .spacer {
+  flex: 1;
+}
+
+.title .btn {
+  max-width: 280px;
+}
+
+.title .version {
+  margin: 18px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #5f584f;
+}
+
+/* ---------- Setup ---------- */
+
+.setup {
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.setup > .title-gold {
+  margin-top: 14px;
+  font-size: 30px;
+  text-align: center;
+}
+
+.setup .plaque {
+  padding: 20px 20px 22px;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.section-label::before,
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+
+.section-label::after {
+  transform: scaleX(-1);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.choices + .section-label {
+  margin-top: 22px;
+}
+
+/* Selectable stone tile. */
+.choice {
+  --c: 8px;
+  position: relative;
+  isolation: isolate;
+  min-height: 104px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-shadow: 0 1px 0 #000;
+}
+
+.choice::before,
+.choice::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.choice::before {
+  inset: 0;
+  background: linear-gradient(160deg, #6f6678 0%, #37313d 50%, #15121a 100%);
+}
+
+.choice::after {
+  --c: 6.5px;
+  inset: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.4)),
+    var(--tex-stone) 0 0 / 128px 128px,
+    var(--stone-1);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.85);
+}
+
+.choice[aria-pressed='true'] {
+  color: var(--gold-hi);
+}
+
+.choice[aria-pressed='true']::before {
+  background: linear-gradient(160deg, #fff1c0 0%, #b08a38 50%, #4d3a10 100%);
+}
+
+.choice[aria-pressed='true']::after {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(201, 162, 74, 0.3), transparent 70%),
+    var(--tex-stone) 0 0 / 128px 128px,
+    #1f1911;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    inset 0 0 18px rgba(201, 162, 74, 0.28);
+}
+
+.choice:disabled {
+  color: #6b655c;
+  cursor: default;
+}
+
+.choice:disabled::before {
+  background: linear-gradient(160deg, #3d3842, #17141b);
+}
+
+.choice .numeral {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--bone);
+}
+
+.choice[aria-pressed='true'] .numeral {
+  color: var(--gold-hi);
+  text-shadow: 0 0 14px rgba(201, 162, 74, 0.7);
+}
+
+.choice:disabled .numeral {
+  color: #4f4a52;
+}
+
+.choice .icons {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.choice small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.choice small svg {
+  width: 12px;
+  height: 12px;
+}
+
+.setup .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- Game ---------- */
+
+.game {
+  gap: 8px;
+}
+
+/* The bar stays at the top and the legend at the bottom; panels and board sit together in between. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: auto;
+}
+
+.topbar .group {
+  display: flex;
+  gap: 8px;
+  width: 104px;
+}
+
+.topbar .group:last-child {
+  justify-content: flex-end;
+}
+
+/* Ribbon with pointed ends showing the move number. */
+.move-ribbon {
+  position: relative;
+  isolation: isolate;
+  padding: 7px 30px 6px;
+  text-align: center;
+  font-family: var(--font-display);
+  line-height: 1.1;
+}
+
+.move-ribbon::before,
+.move-ribbon::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+
+.move-ribbon::before {
+  inset: 0;
+  background: linear-gradient(180deg, #a98a3e, #2c2209);
+}
+
+.move-ribbon::after {
+  inset: 1.5px 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35)),
+    var(--tex-stone) 0 0 / 128px 128px,
+    #1b171f;
+}
+
+.move-ribbon .label {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.move-ribbon .value {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--bone);
+  text-shadow: 0 2px 0 #000;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 12px 18px;
+}
+
+.side.enemy {
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    inset 0 22px 22px -18px rgba(194, 59, 68, 0.42);
+}
+
+.side.player {
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.9),
+    inset 0 -22px 22px -18px rgba(201, 162, 74, 0.38);
+}
+
+/* Octagonal medallion holding each side's emblem. */
+.crest {
+  --c: 13px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold-dim) 60%, #2c2209);
+  color: var(--gold-hi);
+}
+
+.crest::before {
+  --c: 11.5px;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: radial-gradient(circle at 50% 30%, #3a2f1a, #120f0a 75%);
+  box-shadow: inset 0 0 10px #000;
+}
+
+.crest svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 0 #000);
+}
+
+.enemy .crest {
+  background: linear-gradient(160deg, var(--blood-hi), var(--blood-dim) 60%, #1e0709);
+  color: var(--blood-hi);
+}
+
+.enemy .crest::before {
+  background: radial-gradient(circle at 50% 30%, #3d151a, #140709 75%);
+}
+
+.side .who {
+  flex: 1;
+  min-width: 0;
+}
+
+.side .name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #000;
+}
+
+.player .name {
+  color: var(--gold);
+}
+
+.enemy .name {
+  color: var(--blood-hi);
+}
+
+.side .name em {
+  margin-left: 6px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.side .status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Small diamond that glows on the side whose turn it is. */
+.status .flame {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: #3a3440;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.side.active .status {
+  color: var(--bone);
+}
+
+.player.active .flame {
+  background: var(--gold-hi);
+  animation: flame-gold 1.3s ease-in-out infinite alternate;
+}
+
+.enemy.active .flame {
+  background: var(--blood-hi);
+  animation: flame-blood 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes flame-gold {
+  from {
+    box-shadow: 0 0 0 1px #000, 0 0 3px 0 rgba(240, 211, 138, 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 1px #000, 0 0 10px 3px rgba(240, 211, 138, 0.8);
+  }
+}
+
+@keyframes flame-blood {
+  from {
+    box-shadow: 0 0 0 1px #000, 0 0 3px 0 rgba(238, 112, 120, 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 1px #000, 0 0 10px 3px rgba(238, 112, 120, 0.85);
+  }
+}
+
+.side .spoils {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex-wrap: wrap-reverse;
+  max-width: 46%;
+  min-height: 26px;
+}
+
+.piece-icon {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.spoils .piece-icon {
+  margin-left: -5px;
+}
+
+.spoils .lead {
+  margin-left: 6px;
+  align-self: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gold-hi);
+  text-shadow: 0 1px 0 #000;
+}
+
+.board-wrap {
+  position: relative;
+  flex: 0 1 auto;
+  aspect-ratio: 1 / 0.98;
+  min-height: 0;
+  margin: 0 -12px;
+}
+
+.board-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.check-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: #ffd9d6;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px var(--blood),
+    0 0 26px var(--blood);
+  pointer-events: none;
+  animation: check-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.check-banner[hidden] {
+  display: none;
+}
+
+@keyframes check-pulse {
+  from {
+    opacity: 0.72;
+  }
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: auto;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px #000;
+}
+
+/* ---------- Dialogs ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 8, 13, 0.74), rgba(3, 2, 4, 0.95));
+  animation: screen-in 0.18s ease-out;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 340px;
+  padding: 30px 24px 26px;
+  text-align: center;
+  animation: dialog-in 0.22s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+.dialog .title-gold {
+  font-size: 27px;
+}
+
+.dialog.loss .title-gold {
+  background: linear-gradient(180deg, #ffc9c4 0%, var(--blood) 50%, #5c1a20 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.dialog.draw .title-gold {
+  background: linear-gradient(180deg, #f4eedd 0%, #b0a792 50%, #5e584c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.dialog p {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.dialog .buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.dialog .choices {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.dialog .choice {
+  min-height: 96px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

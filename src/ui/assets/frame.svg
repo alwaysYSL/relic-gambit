@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" viewBox="0 0 54 54">
+  <!-- Nine-slice frame for plaques: dark edge, iron band, gold hairline, gold studs. Corner chamfer is 9px. -->
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#746a7c"/>
+      <stop offset=".5" stop-color="#3a343f"/>
+      <stop offset="1" stop-color="#1f1b24"/>
+    </linearGradient>
+    <radialGradient id="stud" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#f6e3a8"/>
+      <stop offset=".55" stop-color="#b88f3c"/>
+      <stop offset="1" stop-color="#5a4416"/>
+    </radialGradient>
+  </defs>
+  <path d="M9 1.25H45L52.75 9V45L45 52.75H9L1.25 45V9Z" fill="none" stroke="#060508" stroke-width="2.5"/>
+  <path d="M9.7 3.2H44.3L50.8 9.7V44.3L44.3 50.8H9.7L3.2 44.3V9.7Z" fill="none" stroke="url(#iron)" stroke-width="2"/>
+  <path d="M11.2 6.5H42.8L47.5 11.2V42.8L42.8 47.5H11.2L6.5 42.8V11.2Z" fill="none" stroke="#7d6328" stroke-width="1"/>
+  <g fill="url(#stud)" stroke="#120d04" stroke-width=".6">
+    <path d="M9 5.4l3.6 3.6L9 12.6 5.4 9z"/>
+    <path d="M45 5.4l3.6 3.6-3.6 3.6L41.4 9z"/>
+    <path d="M9 41.4l3.6 3.6L9 48.6 5.4 45z"/>
+    <path d="M45 41.4l3.6 3.6-3.6 3.6-3.6-3.6z"/>
+  </g>
+</svg>
