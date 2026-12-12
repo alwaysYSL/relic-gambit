@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relic Gambit: mockup potret (dark fantasy)</title>
+<style>
+  :root {
+    --bg: #0b0a0d;
+    --panel: #141217;
+    --panel-2: #1c1921;
+    --line: #3a3440;
+    --bone: #ddd3bc;
+    --text: #cfc7b6;
+    --muted: #8a8378;
+    --gold: #c9a24a;
+    --gold-dim: #6e5a2a;
+    --blood: #c23b44;
+    --blood-dim: #5c1a20;
+    --legal: #9fcf9a;
+    --ghost: #7fc4e6;
+    --moss: #7fa678;
+    --pewter: #9a958c;
+    --amethyst: #a57bd0;
+    --serif: "Cinzel", "Trajan Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 40px 40px; background: #050406; color: var(--text); font-family: var(--sans); }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: 3px; color: var(--gold); margin: 0 0 4px; text-transform: uppercase; }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 22px; max-width: 900px; }
+  .phones { display: flex; gap: 40px; flex-wrap: wrap; }
+  figure { margin: 0; }
+  figcaption { font-family: var(--serif); letter-spacing: 2px; text-transform: uppercase; font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+
+  .phone {
+    width: 390px; height: 844px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: radial-gradient(130% 60% at 50% 48%, #1b1721 0%, var(--bg) 72%);
+    border: 2px solid #2a2530; border-radius: 28px;
+    padding-top: 26px;
+  }
+
+  /* Baris atas */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 8px; }
+  .ib { width: 44px; height: 44px; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .ib svg { width: 20px; height: 20px; }
+  .views { display: flex; gap: 8px; }
+  .score { text-align: center; }
+  .score .big { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--bone); letter-spacing: 2px; line-height: 1.1; }
+  .score .small { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Panel pihak */
+  .side { margin: 0 12px; padding: 10px 12px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 8px; }
+  .side.enemy { border-top: 2px solid var(--blood-dim); }
+  .side.player { border-bottom: 2px solid var(--gold-dim); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .who { font-family: var(--serif); font-weight: 700; letter-spacing: 2px; font-size: 14px; text-transform: uppercase; }
+  .who em { font-style: normal; font-weight: 400; color: var(--muted); letter-spacing: 1px; font-size: 12px; }
+  .enemy .who { color: var(--blood); }
+  .player .who { color: var(--gold); }
+  .turn { font-size: 10px; letter-spacing: 1.5px; color: var(--gold); border: 1px solid var(--gold-dim); padding: 2px 6px; border-radius: 3px; margin-left: 8px; font-family: var(--sans); font-weight: 600; }
+  .caps { display: flex; gap: 1px; align-items: flex-end; height: 26px; }
+  .caps canvas { width: 20px; height: 26px; image-rendering: pixelated; }
+  .gaugeRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .lbl { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); white-space: nowrap; }
+  .num { font-size: 12px; font-weight: 700; color: var(--bone); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gauge { flex: 1; display: flex; gap: 3px; height: 12px; }
+  .gauge i { flex: 1; background: #26222b; border: 1px solid #0a090c; transform: skewX(-14deg); }
+  .player .gauge i.on { background: linear-gradient(180deg, #e3bd62, var(--gold)); box-shadow: 0 0 6px rgba(201,162,74,.55); }
+  .enemy .gauge i.on { background: linear-gradient(180deg, #d9505a, #9b2a33); box-shadow: 0 0 6px rgba(194,59,68,.5); }
+  .slotRow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .slots { display: flex; gap: 8px; }
+  .slot { width: 36px; height: 36px; border: 1px dashed var(--line); border-radius: 6px; background: #0e0d11; position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); flex: none; }
+  .slot svg { width: 60%; height: 60%; }
+  .player .slot, .slot.big { width: 56px; height: 56px; }
+  .slot.pasif { border: 2px solid var(--moss); color: var(--moss); background: #121711; }
+  .slot.aktif { border: 2px solid var(--gold); color: var(--gold); background: #1a160d; box-shadow: 0 0 10px rgba(201,162,74,.25); }
+  .slot.focus { outline: 2px solid var(--bone); outline-offset: 2px; }
+  .slot b { position: absolute; right: -6px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--gold); color: #171208; font-size: 12px; line-height: 20px; text-align: center; }
+
+  /* Papan */
+  .boardwrap { position: relative; height: 400px; flex: none; margin: 4px 0; }
+  .boardwrap canvas { width: 390px; height: 400px; display: block; image-rendering: pixelated; }
+  .banner { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 24px; letter-spacing: 5px; color: var(--gold); text-shadow: 0 0 14px rgba(194,59,68,.9), 0 2px 0 #000; }
+  .banner small { display: block; font-size: 11px; letter-spacing: 2px; color: var(--bone); text-shadow: 0 1px 0 #000; font-family: var(--sans); font-weight: 600; }
+
+  .legend { display: flex; justify-content: center; gap: 14px; padding: 10px 12px 0; font-size: 11px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 9px; height: 9px; display: inline-block; transform: rotate(45deg); }
+
+  /* Draft */
+  .dim { position: absolute; inset: 0; background: rgba(7,6,9,.94); }
+  .draft { position: absolute; inset: 0; padding: 62px 16px 22px; display: flex; flex-direction: column; }
+  .draft h2 { font-family: var(--serif); font-size: 26px; letter-spacing: 6px; color: var(--gold); text-align: center; margin: 0; text-shadow: 0 0 18px rgba(201,162,74,.45); }
+  .draft .sub { text-align: center; font-size: 12px; letter-spacing: 1px; color: var(--muted); margin: 6px 0 18px; }
+  .rcard { display: flex; gap: 12px; padding: 14px; margin-bottom: 12px; background: linear-gradient(180deg, #1e1b24, #131116); border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; }
+  .rcard.common { border-left-color: var(--pewter); }
+  .rcard.rare { border-left-color: var(--ghost); }
+  .rcard.epic { border-left-color: var(--amethyst); }
+  .rcard.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 22px rgba(201,162,74,.35); background: linear-gradient(180deg, #262019, #17130e); }
+  .rcard .ico { width: 60px; height: 60px; flex: none; border: 1px solid var(--line); border-radius: 6px; background: #0e0d11; display: flex; align-items: center; justify-content: center; color: var(--bone); }
+  .rcard .ico svg { width: 34px; height: 34px; }
+  .rcard h4, .sheet h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 16px; letter-spacing: 2px; color: #f1e9d6; text-transform: uppercase; }
+  .rcard p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; padding: 2px 7px; border: 1px solid; border-radius: 3px; }
+  .tag.common { color: var(--pewter); }
+  .tag.rare { color: var(--ghost); }
+  .tag.epic { color: var(--amethyst); }
+  .tag.pasif { color: var(--moss); }
+  .tag.aktif { color: var(--gold); }
+  .spacer { flex: 1; }
+  .btns { display: flex; gap: 10px; }
+  .btn { flex: 1; height: 52px; border-radius: 8px; font-family: var(--serif); font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .btn.primary { background: linear-gradient(180deg, #e0b95d, #a9853a); border: 1px solid #f0d38a; color: #1a1408; }
+
+  /* Lembar detail relic */
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 22px; background: linear-gradient(180deg, #211d27, #121015); border-top: 2px solid var(--gold-dim); border-radius: 16px 16px 0 0; box-shadow: 0 -18px 40px rgba(0,0,0,.7); }
+  .grab { width: 44px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
+  .sheetHead { display: flex; gap: 14px; align-items: center; }
+  .sheet p { font-size: 14px; line-height: 1.5; margin: 12px 0 0; }
+  .sheet p.detail { font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<h1>Relic Gambit &middot; Mockup potret</h1>
+<p class="note">Sketsa untuk menyetujui tata letak, palet, dan tipografi sebelum implementasi. Papan digambar pada resolusi rendah lalu diperbesar tanpa penghalusan, seperti rencana render di game. Bidak di sini siluet datar; di game bidak berupa model 3D low-poly dengan bentuk dasar yang sama.</p>
+
+<div class="phones">
+  <figure><div class="phone" id="p-game"></div><figcaption>1. Permainan: benteng dipilih</figcaption></figure>
+  <figure><div class="phone" id="p-draft"></div><figcaption>2. Draft relic</figcaption></figure>
+  <figure><div class="phone" id="p-sheet"></div><figcaption>3. Detail relic (ketuk slot)</figcaption></figure>
+</div>
+
+<script>
+// ---------- Ikon ----------
+var ICON = {
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>',
+  rotate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4h-4"/></svg>',
+  top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/></svg>',
+  ladder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>',
+  prism: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l8 15H4z"/><path d="M12 4v15"/></svg>',
+  gallop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 13l6-6 6 6M6 20l6-6 6 6"/></svg>',
+  shackle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="12" r="4.5"/><circle cx="15.5" cy="12" r="4.5"/></svg>'
+};
+
+// ---------- Bidak (siluet) ----------
+var BASE = [[.34, 0], [.34, .09], [.24, .15]];
+var PROFILE = {
+  P: BASE.concat([[.11, .42], [.19, .47], [.19, .52], [.1, .55]]),
+  R: BASE.concat([[.2, .6], [.3, .66], [.3, .92], [.19, .92], [.19, .82], [.08, .82], [.08, .92]]),
+  B: BASE.concat([[.1, .5], [.2, .56], [.2, .62], [.12, .66], [.2, .82], [0, 1.08]]),
+  Q: BASE.concat([[.12, .62], [.22, .68], [.22, .74], [.14, .78], [.3, 1.08], [.18, .96], [.1, 1.12], [0, .98]]),
+  K: BASE.concat([[.13, .66], [.24, .72], [.24, .78], [.15, .82], [.27, 1.02], [.2, 1.08], [.05, 1.08]])
+};
+var KNIGHT = [[-.34, 0], [.34, 0], [.34, .09], [.24, .15], [.26, .45], [.32, .7], [.22, .92], [.1, 1.04], [.06, .96], [-.02, .98],
+  [-.28, .74], [-.34, .6], [-.28, .54], [-.1, .62], [-.2, .36], [-.24, .15], [-.34, .09]];
+var TONE = {
+  w: { light: '#ddd3bc', shade: '#a39981', line: '#0c0a0e' },
+  b: { light: '#463e58', shade: '#231f2e', line: '#a99cc4' }
+};
+
+function pieceParts(type, bx, by, s, hf) {
+  var X = function (x) { return bx + x * s; };
+  var Y = function (y) { return by - y * s * hf; };
+  var parts = [];
+  var poly = new Path2D();
+  var pts;
+  if (type === 'N') {
+    pts = KNIGHT;
+  } else {
+    var half = PROFILE[type];
+    pts = half.concat(half.slice().reverse().map(function (p) { return [-p[0], p[1]]; }));
+  }
+  pts.forEach(function (p, i) { if (i) poly.lineTo(X(p[0]), Y(p[1])); else poly.moveTo(X(p[0]), Y(p[1])); });
+  poly.closePath();
+  parts.push(poly);
+  function ball(cy, r) { var c = new Path2D(); c.ellipse(X(0), Y(cy), r * s, r * s * hf, 0, 0, Math.PI * 2); parts.push(c); }
+  function rect(x0, y0, x1, y1) { var c = new Path2D(); c.rect(X(x0), Y(y1), (x1 - x0) * s, (y1 - y0) * s * hf); parts.push(c); }
+  if (type === 'P') ball(.7, .17);
+  if (type === 'B') ball(1.12, .06);
+  if (type === 'Q') ball(1.2, .06);
+  if (type === 'K') { rect(-.045, 1.08, .045, 1.36); rect(-.14, 1.2, .14, 1.28); }
+  return parts;
+}
+
+function drawPiece(ctx, type, color, bx, by, s, hf) {
+  var t = TONE[color];
+  var parts = pieceParts(type, bx, by, s, hf);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = t.line;
+  parts.forEach(function (p) { ctx.stroke(p); });
+  ctx.fillStyle = t.light;
+  parts.forEach(function (p) { ctx.fill(p); });
+  parts.forEach(function (p) {
+    ctx.save();
+    ctx.clip(p);
+    ctx.fillStyle = t.shade;
+    ctx.fillRect(bx + .05 * s, by - 2 * s, s, 2.2 * s);
+    ctx.restore();
+  });
+}
+
+// ---------- Papan ----------
+var POS = {
+  w: { K: ['g1'], Q: ['d2'], R: ['a1', 'e1'], B: ['e3', 'd3'], N: ['f3'], P: ['a2', 'b2', 'c3', 'd4', 'f2', 'g2', 'h3'] },
+  b: { K: ['g8'], Q: ['d8'], R: ['a8', 'f8'], B: ['e7'], N: ['f6'], P: ['a7', 'b7', 'd5', 'e6', 'f7', 'g7', 'h7'] }
+};
+var MARK = { selected: 'e1', legal: ['d1', 'c1', 'b1', 'f1', 'e2'], relic: ['e4', 'e5'], relicCapture: ['e6'], last: ['d7', 'd5'] };
+function sq(name) { return [name.charCodeAt(0) - 97, parseInt(name[1], 10) - 1]; }
+
+function drawBoard(canvas, marks) {
+  var W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
+  var PHI = 65 * Math.PI / 180, D = 15, EDGE = 4.45, sin = Math.sin(PHI), cos = Math.cos(PHI);
+  var zNear = -EDGE * cos + D;
+  var F = (W / 2 - 3) * zNear / EDGE;
+  var cy = H - 9 - F * EDGE * sin / zNear;
+  function P(x, y, z) { var zv = -y * sin + z * cos + D; return [W / 2 + F * x / zv, cy - F * (y * cos + z * sin) / zv, F / zv]; }
+  function quad(a, b, c, d, fill, stroke) {
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  function cell(f, r, inset, fill, stroke) {
+    var x0 = f - 4 + inset, x1 = f - 3 - inset, z0 = r - 4 + inset, z1 = r - 3 - inset;
+    quad(P(x0, 0, z0), P(x1, 0, z0), P(x1, 0, z1), P(x0, 0, z1), fill, stroke);
+  }
+
+  // Bingkai batu dan sisi depan
+  quad(P(-EDGE, 0, -EDGE), P(EDGE, 0, -EDGE), P(EDGE, -.55, -EDGE), P(-EDGE, -.55, -EDGE), '#09080b');
+  quad(P(-EDGE, 0, -EDGE), P(EDGE, 0, -EDGE), P(EDGE, 0, EDGE), P(-EDGE, 0, EDGE), '#17141b', '#3a3440');
+
+  // Petak
+  for (var r = 7; r >= 0; r--) for (var f = 0; f < 8; f++) {
+    var dark = (f + r) % 2 === 0;
+    cell(f, r, 0, dark ? '#2f2a35' : '#75695c');
+    // retak dan noda sederhana supaya terasa batu tua
+    if ((f * 7 + r * 13) % 5 === 0) cell(f, r, .3, dark ? '#28232d' : '#6b6054');
+  }
+  quad(P(-4, 0, -4), P(4, 0, -4), P(4, 0, 4), P(-4, 0, 4), null, '#6e5a2a');
+
+  // Sorotan
+  if (marks) {
+    marks.last.forEach(function (n) { var s = sq(n); cell(s[0], s[1], 0, 'rgba(194,59,68,.28)'); });
+    var sel = sq(marks.selected); cell(sel[0], sel[1], 0, 'rgba(201,162,74,.45)', '#e3bd62');
+    marks.legal.forEach(function (n) { var s = sq(n); cell(s[0], s[1], .34, '#9fcf9a', '#1d2a1c'); });
+    marks.relic.forEach(function (n) { var s = sq(n); cell(s[0], s[1], .34, '#7fc4e6', '#14242c'); });
+    marks.relicCapture.forEach(function (n) { var s = sq(n); cell(s[0], s[1], 0, 'rgba(127,196,230,.3)', '#7fc4e6'); });
+  }
+
+  // Bidak, dari baris jauh ke dekat
+  var list = [];
+  ['w', 'b'].forEach(function (c) {
+    Object.keys(POS[c]).forEach(function (t) { POS[c][t].forEach(function (n) { var s = sq(n); list.push({ c: c, t: t, f: s[0], r: s[1], n: n }); }); });
+  });
+  list.sort(function (a, b) { return b.r - a.r; });
+  list.forEach(function (p) {
+    var lifted = marks && marks.selected === p.n;
+    var g = P(p.f - 3.5, 0, p.r - 3.5);
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.beginPath(); ctx.ellipse(g[0], g[1], .36 * g[2], .2 * g[2], 0, 0, Math.PI * 2); ctx.fill();
+    var b = P(p.f - 3.5, lifted ? .35 : 0, p.r - 3.5);
+    drawPiece(ctx, p.t, p.c, b[0], b[1] + .12 * b[2], b[2] * .95, .8);
+  });
+
+  // Vignette
+  var v = ctx.createRadialGradient(W / 2, H * .55, H * .3, W / 2, H * .55, H * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- HUD ----------
+function gauge(on, total) {
+  var s = '';
+  for (var i = 0; i < total; i++) s += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+  return '<div class="gauge">' + s + '</div>';
+}
+function caps(list) { return '<span class="caps">' + list.map(function (c) { return '<canvas width="10" height="13" data-p="' + c + '"></canvas>'; }).join('') + '</span>'; }
+
+function gameScreen(opts) {
+  opts = opts || {};
+  return '' +
+    '<div class="topbar">' +
+      '<button class="ib" aria-label="Jeda">' + ICON.pause + '</button>' +
+      '<div class="score"><div class="big">4.200</div><div class="small">LANGKAH 14 &middot; TERTINGGI 31.500</div></div>' +
+      '<div class="views"><button class="ib" aria-label="Putar papan">' + ICON.rotate + '</button><button class="ib" aria-label="Tampilan atas">' + ICON.top + '</button></div>' +
+    '</div>' +
+    '<div class="side enemy">' +
+      '<div class="row"><span class="who">Lawan <em>&middot; Normal</em></span>' + caps(['wN', 'wP']) + '</div>' +
+      '<div class="gaugeRow"><span class="lbl">RELIC GAUGE</span>' + gauge(3, 10) + '<span class="num">3/10</span></div>' +
+      '<div class="slotRow"><span class="lbl">RELIC 1/5</span><div class="slots">' +
+        '<div class="slot pasif">' + ICON.prism + '</div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>' +
+      '</div></div>' +
+    '</div>' +
+    '<div class="boardwrap"><canvas width="195" height="200" data-board="' + (opts.marks === false ? '0' : '1') + '"></canvas>' +
+      (opts.banner === false ? '' : '<div class="banner">COMBO &times;2<small>+600</small></div>') +
+    '</div>' +
+    '<div class="side player">' +
+      '<div class="row"><span><span class="who">Anda</span><span class="turn">GILIRAN ANDA</span></span>' + caps(['bB', 'bN', 'bP']) + '</div>' +
+      '<div class="gaugeRow"><span class="lbl">RELIC GAUGE</span>' + gauge(6, 9) + '<span class="num">6/9</span></div>' +
+      '<div class="slotRow"><div class="slots">' +
+        '<div class="slot pasif">' + ICON.ladder + '</div>' +
+        '<div class="slot aktif' + (opts.focusSlot ? ' focus' : '') + '">' + ICON.shield + '<b>2</b></div>' +
+        '<div class="slot"></div><div class="slot"></div><div class="slot"></div>' +
+      '</div></div>' +
+    '</div>' +
+    '<div class="legend">' +
+      '<span><i style="background:var(--legal)"></i>Langkah biasa</span>' +
+      '<span><i style="background:var(--ghost)"></i>Langkah dari relic</span>' +
+      '<span><i style="background:var(--blood)"></i>Langkah lawan</span>' +
+    '</div>';
+}
+
+function rcard(rarity, type, typeLabel, icon, name, desc, sel) {
+  return '<div class="rcard ' + rarity + (sel ? ' sel' : '') + '"><div class="ico">' + icon + '</div><div>' +
+    '<h4>' + name + '</h4>' +
+    '<div class="tags"><span class="tag ' + rarity + '">' + rarity + '</span><span class="tag ' + type + '">' + typeLabel + '</span></div>' +
+    '<p>' + desc + '</p></div></div>';
+}
+
+document.getElementById('p-game').innerHTML = gameScreen();
+
+document.getElementById('p-draft').innerHTML = gameScreen({ marks: false, banner: false }) +
+  '<div class="dim"></div><div class="draft">' +
+    '<h2>PILIH RELIC</h2><div class="sub">Gauge Anda penuh. Ambil satu dari tiga.</div>' +
+    rcard('common', 'pasif', 'Pasif', ICON.prism, 'Prisma', 'Gajah Anda boleh melangkah satu petak lurus ke petak kosong.', false) +
+    rcard('rare', 'aktif', 'Aktif 1x', ICON.gallop, 'Derap Ganda', 'Satu kuda Anda melangkah dua kali dalam satu giliran.', true) +
+    rcard('epic', 'aktif', 'Aktif 1x', ICON.shackle, 'Belenggu', 'Bekukan satu bidak lawan selain raja selama dua giliran lawan.', false) +
+    '<div class="spacer"></div>' +
+    '<div class="btns"><button class="btn ghost">Tahan: lihat papan</button><button class="btn primary">Ambil relic</button></div>' +
+  '</div>';
+
+document.getElementById('p-sheet').innerHTML = gameScreen({ marks: false, banner: false, focusSlot: true }) +
+  '<div class="sheet"><div class="grab"></div>' +
+    '<div class="sheetHead"><div class="slot aktif big">' + ICON.shield + '</div><div><h4>Perisai</h4>' +
+      '<div class="tags"><span class="tag rare">Rare</span><span class="tag aktif">Aktif</span><span class="tag aktif">Sisa 2x</span></div></div></div>' +
+    '<p>Pilih satu bidak Anda selain raja. Bidak itu tidak bisa di-capture sampai giliran Anda berikutnya.</p>' +
+    '<p class="detail">Aksi bebas, dipakai sebelum melangkah. Maksimal satu relic aktif per giliran.</p>' +
+    '<div class="btns"><button class="btn ghost">Tutup</button><button class="btn primary">Pakai</button></div>' +
+  '</div>';
+
+Array.prototype.forEach.call(document.querySelectorAll('canvas[data-board]'), function (c) {
+  drawBoard(c, c.getAttribute('data-board') === '1' ? MARK : null);
+});
+Array.prototype.forEach.call(document.querySelectorAll('canvas[data-p]'), function (c) {
+  var p = c.getAttribute('data-p');
+  drawPiece(c.getContext('2d'), p[1], p[0], 5, 12.5, 8.5, 1);
+});
+</script>
+</body>
+</html>
